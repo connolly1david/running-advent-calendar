@@ -27,8 +27,8 @@ if len(distances) != 24 or sorted(distances) != list(range(1, 25)):
     st.stop()
 
 # Current date in Ireland
-#today = dt.datetime.now(ZoneInfo("Europe/Dublin")).date()
-today = dt.date(2026, 12, 10) #testing!!!!!!!!!!!!!!!!!!!!
+today = dt.datetime.now(ZoneInfo("Europe/Dublin")).date()
+#today = dt.date(2026, 12, 10) #testing!!!!!!!!!!!!!!!!!!!!
 
 first = dt.date(YEAR, 12, 1)
 last = dt.date(YEAR, 12, 24)
