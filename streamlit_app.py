@@ -1,6 +1,69 @@
+import datetime as dt
+from zoneinfo import ZoneInfo
 import streamlit as st
 
-st.title("🎈 My new app")
-st.write(
-    "Let's start building! For help and inspiration, head over to [docs.streamlit.io](https://docs.streamlit.io/)."
-)
+st.set_page_config(page_title='Running Advent Calendar 🎄', page_icon='🎄', layout='centered')
+
+YEAR = 2026
+try:
+    distances = list(st.secrets['distances'])
+except (KeyError, FileNotFoundError):
+    st.error('Calendar not configured. Add distances to Streamlit secrets.')
+    st.stop()
+
+if len(distances) != 24 or sorted(distances) != list(range(1, 25)):
+    st.error('The calendar must contain each distance from 1 to 24 exactly once.')
+    st.stop()
+
+today = dt.datetime.now(ZoneInfo('Europe/Dublin')).date()
+first = dt.date(YEAR, 12, 1)
+last = dt.date(YEAR, 12, 24)
+unlocked = max(0, min(24, (today - first).days + 1))
+
+st.markdown('''<style>
+.block-container {max-width: 760px; padding-top: 2rem;}
+h1 {text-align: center;}
+.stButton button {min-height: 65px; width: 100%; font-size: 1.15rem; font-weight: 700; border-radius: 12px;}
+</style>''', unsafe_allow_html=True)
+st.title('🎄 Running Advent')
+st.markdown('#### 24 days · 24 distances · 300 km')
+st.write('Open a door each day to reveal your distance. Walk, split sessions, or take a rest if your body needs it — health comes first.')
+
+if unlocked == 0:
+    st.info('The first door unlocks on 1 December 2026 (Irish time).')
+elif today > last:
+    st.success('All 24 doors are now unlocked!')
+else:
+    st.success(f'Day {unlocked} is unlocked!')
+
+st.subheader('Your calendar')
+for start in range(0, 24, 4):
+    cols = st.columns(4)
+    for offset, col in enumerate(cols):
+        day = start + offset + 1
+        with col:
+            if day <= unlocked:
+                if st.button(f'🎁 Day {day}', key=f'door_{day}'):
+                    st.session_state['selected_day'] = day
+            else:
+                st.button(f'🔒 Day {day}', key=f'locked_{day}', disabled=True)
+
+selected = st.session_state.get('selected_day')
+if selected and selected <= unlocked:
+    st.markdown('---')
+    st.metric(f'🎉 Day {selected} distance', f'{distances[selected - 1]} km')
+    if distances[selected - 1] <= 7:
+        st.caption('A shorter day — consider walking or keeping it very relaxed.')
+
+st.markdown('---')
+st.subheader('Challenge progress')
+if unlocked:
+    revealed_km = sum(distances[:unlocked])
+    st.metric('Kilometres revealed', f'{revealed_km} / 300 km')
+    st.progress(revealed_km / 300)
+    st.caption(f'{unlocked} of 24 doors unlocked. This tracks revealed distances, not completed workouts.')
+else:
+    st.metric('Kilometres revealed', '0 / 300 km')
+    st.progress(0.0)
+
+st.caption('Running Advent is a personal challenge, not a medical or training prescription. Modify or skip distances if needed.')
