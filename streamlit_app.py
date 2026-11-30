@@ -28,9 +28,9 @@ st.markdown('''<style>
 h1 {text-align: center;}
 .stButton button {min-height: 65px; width: 100%; font-size: 1.15rem; font-weight: 700; border-radius: 12px;}
 </style>''', unsafe_allow_html=True)
-st.title('🎄 Running Advent')
+st.title('🎄 Running Advent Calendar 🎄')
 st.markdown('#### 24 days · 24 distances · 300 km')
-st.write('Open a door each day to reveal your distance. Walk, split sessions, or take a rest if your body needs it — health comes first.')
+st.write('Open a door each day to reveal your distance. Walk or split the runs in two if necessary, just get it done!')
 
 if unlocked == 0:
     st.info('The first door unlocks on 1 December 2026 (Irish time).')
@@ -51,12 +51,35 @@ for start in range(0, 24, 4):
             else:
                 st.button(f'🔒 Day {day}', key=f'locked_{day}', disabled=True)
 
+# Optional early reveal for tomorrow
+if first <= today < last:
+    tomorrow_day = unlocked + 1
+
+    st.markdown("---")
+    st.subheader("Plan tomorrow's run")
+
+    st.write(
+        "Need to organise your day? "
+        "You can reveal tomorrow's distance early."
+    )
+
+    if st.button(
+        "Reveal tomorrow's distance...",
+        key="early_reveal"
+    ):
+        st.session_state["show_tomorrow"] = True
+
+    if st.session_state.get("show_tomorrow", False):
+        st.metric(
+            f"Day {tomorrow_day} distance",
+            f"{distances[tomorrow_day - 1]} km"
+        )
+
+
 selected = st.session_state.get('selected_day')
 if selected and selected <= unlocked:
     st.markdown('---')
     st.metric(f'🎉 Day {selected} distance', f'{distances[selected - 1]} km')
-    if distances[selected - 1] <= 7:
-        st.caption('A shorter day — consider walking or keeping it very relaxed.')
 
 st.markdown('---')
 st.subheader('Challenge progress')
@@ -68,5 +91,3 @@ if unlocked:
 else:
     st.metric('Kilometres revealed', '0 / 300 km')
     st.progress(0.0)
-
-st.caption('Running Advent is a personal challenge, not a medical or training prescription. Modify or skip distances if needed.')
