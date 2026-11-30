@@ -98,7 +98,7 @@ for start in range(0, 24, 4):
         with col:
             if day <= unlocked:
                 if st.button(
-                    f"🎁 Day {day}",
+                    f"Day {day} 🎁",
                     key=f"door_{day}",
                     use_container_width=True
                 ):
@@ -106,7 +106,7 @@ for start in range(0, 24, 4):
 
             else:
                 st.button(
-                    f"🔒 Day {day}",
+                    f"Day {day} 🔒",
                     key=f"locked_{day}",
                     disabled=True,
                     use_container_width=True
@@ -122,7 +122,7 @@ if selected is not None and 1 <= selected <= unlocked:
     st.markdown("---")
 
     st.metric(
-        f"🎉 Day {selected} distance",
+        f"Day {selected} distance",
         f"{distances[selected - 1]} km"
     )
 
