@@ -6,7 +6,10 @@ st.set_page_config(page_title='Running Advent Calendar 🎄', page_icon='🎄', 
 
 YEAR = 2026
 try:
-    distances = list(st.secrets['distances'])
+distances = [4, 20, 10, 17, 13, 2, 24,
+        6, 21, 9, 18, 12, 1, 23,
+        7, 22, 8, 19, 11, 3, 16,
+        14, 15, 5]
 except (KeyError, FileNotFoundError):
     st.error('Calendar not configured. Add distances to Streamlit secrets.')
     st.stop()
